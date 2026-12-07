@@ -28,6 +28,8 @@ export type Job = {
 /** A hackathon win, linked to its LinkedIn post. */
 export type Achievement = {
   title: string;
+  /** Organiser logo under public/logos/, shown on a white chip. */
+  logo?: string;
   caption: string;
   date: string;
   /** Short badge, e.g. "Winner". */
@@ -41,14 +43,11 @@ export type Achievement = {
   url: string;
 };
 
-/** One row of the hero's "Currently" widget. */
-export type StatusRow = {
+/** One row of the hero's spec-sheet list (mirrors the LinkedIn headline). */
+export type Credential = {
   label: string;
   value: string;
-  /** A logo under public/, or an emoji when there's no logo. */
-  logo?: string;
-  emoji?: string;
-  /** Optional link for the value. */
+  /** Optional link (external, or an on-page anchor like "#wins"). */
   url?: string;
 };
 
@@ -68,26 +67,13 @@ export const resume = {
     "Give me a real problem and a tight deadline, and I'll probably ship it overnight.",
   ],
 
-  /** Hero "Currently" widget: what I'm building now, shown like a now-playing card. */
-  currently: {
-    building: {
-      title: "Pambi",
-      subtitle: "Voice-first AI assistant · PambiLabs",
-      logo: "/logos/pambilabs.svg",
-      url: "https://www.pambilabs.com/",
-    },
-    /** Mirrors my LinkedIn headline. */
-    rows: [
-      { label: "Role", value: "SDE-1 @ Autodesk", logo: "/logos/autodesk.png" },
-      { label: "Mentor", value: "GSoC @ Mifos", logo: "/logos/gsoc.png" },
-      {
-        label: "Wins",
-        value: "6x hackathon winner",
-        emoji: "🏆",
-        url: "#wins",
-      },
-    ] as StatusRow[],
-  },
+  /** Hero credentials: mirrors my LinkedIn headline. */
+  credentials: [
+    { label: "Role", value: "SDE-1 at Autodesk" },
+    { label: "Building", value: "Pambi at PambiLabs", url: "https://www.pambilabs.com/" },
+    { label: "Mentor", value: "Google Summer of Code, Mifos" },
+    { label: "Wins", value: "SIH '24 winner · Sarvam '26 runner-up · 6x total", url: "#wins" },
+  ] as Credential[],
 
   contact: {
     email: "akash.meruva2003@gmail.com",
@@ -187,6 +173,7 @@ export const resume = {
   achievements: [
     {
       title: "2nd place at Sarvam's Epoch Buildathon",
+      logo: "/logos/sarvam.png",
       caption: "Sahayak & UCXP, 2nd of 220+ teams.",
       date: "Jul 2026",
       badge: "Runner-up",
@@ -195,6 +182,7 @@ export const resume = {
     },
     {
       title: "Won Smart India Hackathon 2024",
+      logo: "/logos/sih.png",
       caption: "Out of ~88,000 teams, a first for SRM AP.",
       date: "Dec 2024",
       badge: "Winner",
@@ -203,6 +191,7 @@ export const resume = {
     },
     {
       title: "Won CoinDCX Unfold 2023",
+      logo: "/logos/coindcx.png",
       caption: "Web3Verse, a VR metaverse built in 48 hours.",
       date: "Oct 2023",
       badge: "Winner",

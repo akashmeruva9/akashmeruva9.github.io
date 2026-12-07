@@ -29,17 +29,17 @@ Single-page résumé site for akashmeruva.in: Next.js 16.3 App Router, React 19,
 
 **Content vs. layout.** All résumé data (name, contact, experience, projects, achievements, skills) lives in `src/content/site.ts` as the typed `resume` object. `layout.tsx` builds metadata from it. Content edits should go in `site.ts`, not the page.
 
-**Design.** A dark, framed single page inspired by danielsun.space (visual) with a content flow like maxkatz.me: hero (avatar, short about-me, email + socials, and a "Currently" widget) → projects → experience → hackathon wins → connect → footer.
+**Design.** A dark, framed single page inspired by danielsun.space (visual) with a content flow like maxkatz.me: hero (photo, name, a spec-sheet list mirroring the LinkedIn headline, email + socials, and the about-me tagline) → projects → experience → hackathon wins → connect → footer.
 
 - `src/app/page.tsx` (server) renders every section from `resume`. Each section is a `.cell` inside the 1200px `.frame` column; cells draw the hairline borders and corner ticks. Section ids (`projects`, `work`, `wins`, `contact`) are the nav anchors.
 - `src/components/ui.tsx` (client) holds the inline SVG icons, the `CopyEmail` pill and the `EmailCard` connect row (both copy the address to the clipboard; there are no `mailto:`/Gmail links on purpose).
-- `resume.about` is the hero text (last sentence renders dimmer with a glow). `resume.currently` drives the hero widget: a now-building item plus rows that mirror the LinkedIn headline.
+- `resume.about` is the hero tagline (last sentence renders dimmer with a glow). `resume.credentials` is the label/value list beside it, mirroring the LinkedIn headline. Wins cards show the organiser logo from `public/logos/` on a white chip.
 - `resume.achievements` holds the hackathon wins: each card shows a photo from `public/posts/` and links to its LinkedIn post. Logos live in `public/logos/`, the hero avatar is `public/me.jpg`. Reference them as `/posts/x.jpg` etc. and render through the `asset()` helper in `page.tsx` so a GitHub Pages base path is respected. LinkedIn CDN image URLs expire, so always save a local copy rather than hot-linking.
 - `resume.skills` is kept for reference but not rendered. Keep descriptions short: one line per project, job highlight and win.
 
 ## Styling conventions
 
-Dark-only. Black background with a faint drafting grid (`.grid-bg`), text as white at various opacities; the only accent is the green "live" dot / equalizer in the Currently widget. Fonts via `next/font`: EB Garamond (`--font-serif`, headlines and italic section labels), Inter Tight (`--font-sans`, body), Geist Mono (`--font-mono`, small uppercase labels). Component classes (`.cell`, `.btn-light`, `.btn-dark`, `.tile`, `.console`, `.connect-row`, `.avatar`, `.reveal`, `.glow-text`, `.pulse-dot`, `.eq`, `.progress`) live in `src/app/globals.css`; motion is disabled under `prefers-reduced-motion`.
+Dark-only. Black background with a faint drafting grid (`.grid-bg`), text as white at various opacities; no colour accent. Fonts via `next/font`: EB Garamond (`--font-serif`, headlines and italic section labels), Inter Tight (`--font-sans`, body), Geist Mono (`--font-mono`, small uppercase labels). Component classes (`.cell`, `.btn-light`, `.btn-dark`, `.tile`, `.connect-row`, `.avatar`, `.reveal`, `.glow-text`) live in `src/app/globals.css`; motion is disabled under `prefers-reduced-motion`.
 
 ## Gotchas
 

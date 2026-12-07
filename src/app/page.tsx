@@ -75,109 +75,58 @@ export default function Home() {
       </header>
 
       <main id="top" className="frame mx-auto max-w-[1200px]">
-        {/* ── Hero: avatar + about-me left, "Currently" widget right ── */}
-        <section className="cell spotlight grid items-center gap-12 px-5 pt-24 pb-14 sm:px-10 sm:pt-32 sm:pb-16 lg:grid-cols-[1.3fr_0.7fr]">
-          <div>
-            <div className="reveal mb-7 flex items-center gap-3.5">
-              <span className="avatar">
+        {/* ── Hero: profile + LinkedIn-headline credentials left, about-me tagline right ── */}
+        <section className="cell spotlight grid items-center gap-12 px-5 pt-20 pb-14 sm:px-10 sm:pt-28 sm:pb-16 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-16">
+          <div className="reveal">
+            <div className="flex items-center gap-5">
+              <span className="avatar !h-[88px] !w-[88px]">
                 <img src={asset("/me.jpg")} alt={resume.name} className="h-full w-full rounded-full object-cover" />
               </span>
-              <div className="leading-tight">
-                <p className="text-[15px] text-white">{resume.name}</p>
-                <p className="text-[13px] text-white/45">AI engineer · Bangalore</p>
+              <div>
+                <h1 className="font-serif text-[34px] leading-none text-white">{resume.name}</h1>
+                <p className="mt-2 text-[14px] text-white/55">AI engineer · Bangalore, India</p>
               </div>
             </div>
-            <h1 className="mt-2 max-w-[36rem] font-serif text-[32px] leading-[1.2] tracking-[-0.005em] text-white sm:text-[40px]">
-              {resume.about.map((line, i) => (
-                <span
-                  key={line}
-                  className={`reveal ${i === resume.about.length - 1 ? "glow-text" : ""}`}
-                  style={{ animationDelay: `${0.15 + i * 0.18}s` }}
-                >
-                  {line}{" "}
-                </span>
+
+            <dl className="mt-8 border-t border-white/10">
+              {resume.credentials.map((c) => (
+                <div key={c.label} className="grid grid-cols-[92px_1fr] items-baseline gap-4 border-b border-white/[0.07] py-3">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">{c.label}</dt>
+                  <dd className="text-[15px] text-white/85">
+                    {c.url ? (
+                      <a
+                        href={c.url}
+                        {...(c.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                        className="group inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                      >
+                        {c.value}
+                        <ArrowIcon className="h-3 w-3 text-white/35 transition-colors group-hover:text-white" />
+                      </a>
+                    ) : (
+                      c.value
+                    )}
+                  </dd>
+                </div>
               ))}
-            </h1>
-            <div className="reveal mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "0.8s" }}>
+            </dl>
+
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
               <CopyEmail email={contact.email} variant="light" />
               <Socials />
             </div>
           </div>
 
-          <aside className="reveal console" style={{ animationDelay: "0.5s" }} aria-label="What I'm up to right now">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Currently</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7ee0a1]">
-                <span className="pulse-dot !h-1.5 !w-1.5" />
-                live
+          <p className="max-w-[36rem] font-serif text-[32px] leading-[1.2] tracking-[-0.005em] text-white sm:text-[44px]">
+            {resume.about.map((line, i) => (
+              <span
+                key={line}
+                className={`reveal ${i === resume.about.length - 1 ? "glow-text" : ""}`}
+                style={{ animationDelay: `${0.15 + i * 0.18}s` }}
+              >
+                {line}{" "}
               </span>
-            </div>
-
-            {/* Now building, styled like a now-playing track */}
-            <a
-              href={resume.currently.building.url}
-              target="_blank"
-              rel="noreferrer"
-              className="group block border-b border-white/10 px-5 py-5 transition-colors hover:bg-white/[0.03]"
-            >
-              <div className="flex items-center gap-4">
-                <span className="relative">
-                  <LogoTile logo={resume.currently.building.logo} mark="P" size="h-14 w-14" />
-                  <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[#7ee0a1] text-[9px] text-black">
-                    ▶
-                  </span>
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Building</p>
-                  <p className="font-serif text-[26px] leading-tight text-white">{resume.currently.building.title}</p>
-                  <p className="truncate text-[13px] text-white/50">{resume.currently.building.subtitle}</p>
-                </div>
-                <span className="eq" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </div>
-              <div className="mt-4 h-[3px] overflow-hidden rounded-full bg-white/10">
-                <div className="progress h-full rounded-full bg-white/80" />
-              </div>
-              <div className="mt-1.5 flex justify-between font-mono text-[10px] text-white/30">
-                <span>idea</span>
-                <span>shipping</span>
-              </div>
-            </a>
-
-            <ul className="divide-y divide-white/[0.06] px-5 py-1.5">
-              {resume.currently.rows.map((r, i) => {
-                const inner = (
-                  <>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] text-[15px]">
-                      {r.logo ? <img src={asset(r.logo)} alt="" className="h-full w-full object-cover" /> : r.emoji}
-                    </span>
-                    <span className="w-[76px] shrink-0 text-[13px] text-white/40">{r.label}</span>
-                    <span className="min-w-0 flex-1 truncate text-[14px] text-white/85">{r.value}</span>
-                    {r.url && <ArrowIcon className="h-3 w-3 text-white/35" />}
-                  </>
-                );
-                return (
-                  <li key={r.label} className="log-line" style={{ animationDelay: `${0.9 + i * 0.15}s` }}>
-                    {r.url ? (
-                      <a
-                        href={r.url}
-                        {...(r.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                        className="flex items-center gap-3 py-3 hover:text-white"
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <div className="flex items-center gap-3 py-3">{inner}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
+            ))}
+          </p>
         </section>
 
         {/* ── Projects ── */}
@@ -286,7 +235,14 @@ export default function Home() {
                     </>
                   )}
                 </p>
-                <h3 className="mt-1.5 font-serif text-[21px] leading-snug text-white">{win.title}</h3>
+                <div className="mt-1.5 flex items-start gap-2.5">
+                  {win.logo && (
+                    <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-1">
+                      <img src={asset(win.logo)} alt="" className="h-full w-full object-contain" />
+                    </span>
+                  )}
+                  <h3 className="font-serif text-[21px] leading-snug text-white">{win.title}</h3>
+                </div>
                 <p className="mt-1 text-[14px] leading-[1.55] text-white/50">{win.caption}</p>
                 <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[12px] text-white/40 transition-colors group-hover:text-white">
                   <LinkedInIcon className="h-3 w-3" />
