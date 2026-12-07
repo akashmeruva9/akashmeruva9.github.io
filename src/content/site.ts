@@ -1,8 +1,3 @@
-export type Achievement = {
-  text: string;
-  url?: string;
-};
-
 export type SkillCategory = {
   category: string;
   items: string[];
@@ -10,12 +5,19 @@ export type SkillCategory = {
 
 export type Project = {
   title: string;
+  /** Optional logo under public/; projects without one get a monogram tile. */
+  logo?: string;
+  /** One line, shown under the title on the card. */
+  summary: string;
+  tags: string[];
   links: { label: string; url: string }[];
-  points: string[];
 };
 
 export type Job = {
-  logo?: "autodesk" | "gsoc";
+  /** Short monogram, used when there is no logo. */
+  mark: string;
+  /** Company logo under public/. */
+  logo?: string;
   role: string;
   company: string;
   period: string;
@@ -23,14 +25,70 @@ export type Job = {
   points: string[];
 };
 
+/** A hackathon win, linked to its LinkedIn post. */
+export type Achievement = {
+  title: string;
+  caption: string;
+  date: string;
+  /** Short badge, e.g. "Winner". */
+  badge?: string;
+  /** Photo under public/posts/; posts without one render as a text card. */
+  image?: string;
+  /** "contain" for logo-style graphics that must not be cropped. */
+  fit?: "cover" | "contain";
+  /** Which part of a cropped photo to keep. */
+  focus?: "top" | "center" | "bottom";
+  url: string;
+};
+
+/** One row of the hero's "Currently" widget. */
+export type StatusRow = {
+  label: string;
+  value: string;
+  /** A logo under public/, or an emoji when there's no logo. */
+  logo?: string;
+  emoji?: string;
+  /** Optional link for the value. */
+  url?: string;
+};
+
 // Exact representation of Akash Meruva's Resume
 export const resume = {
   name: "Akash Meruva",
   role: "Software Development Engineer",
   company: "Autodesk",
-  location: "Bangalore, Karnataka, India",
+  location: "Bangalore, India",
   summary:
-    "Software Development Engineer at Autodesk specializing in Agentic AI, Autonomous Multi-Agent Systems, and Cloud Infrastructure.",
+    "Software Development Engineer at Autodesk building agentic AI: multi-agent systems that monitor, fix and run real infrastructure.",
+
+  /** Short, personal about-me: the main hero text. The last sentence renders dimmer, with a soft glow. */
+  about: [
+    "Hey, I'm Akash.",
+    "I love turning rough ideas into things people actually use.",
+    "Give me a real problem and a tight deadline, and I'll probably ship it overnight.",
+  ],
+
+  /** Hero "Currently" widget: what I'm building now, shown like a now-playing card. */
+  currently: {
+    building: {
+      title: "Pambi",
+      subtitle: "Voice-first AI assistant · PambiLabs",
+      logo: "/logos/pambilabs.svg",
+      url: "https://www.pambilabs.com/",
+    },
+    /** Mirrors my LinkedIn headline. */
+    rows: [
+      { label: "Role", value: "SDE-1 @ Autodesk", logo: "/logos/autodesk.png" },
+      { label: "Mentor", value: "GSoC @ Mifos", logo: "/logos/gsoc.png" },
+      {
+        label: "Wins",
+        value: "6x hackathon winner",
+        emoji: "🏆",
+        url: "#wins",
+      },
+    ] as StatusRow[],
+  },
+
   contact: {
     email: "akash.meruva2003@gmail.com",
     github: {
@@ -45,43 +103,49 @@ export const resume = {
 
   experience: [
     {
-      logo: "autodesk",
-      role: "SDE-1",
+      mark: "A",
+      logo: "/logos/autodesk.png",
+      role: "Software Development Engineer",
       company: "Autodesk",
-      period: "07/2025 – present",
-      location: "Remote – Bangalore, Karnataka, India",
+      period: "Jul 2025 – Now",
+      location: "Remote · Bangalore",
       points: [
-        "Built SAOMA, an AI workflow that autonomously maintains and self-remediates 15+ servers behind Storebox, Autodesk’s desktop build lifecycle and management platform, saving $20,400 /year and 75 hours/month.",
-        "Designed and developed StoreboxAI, a Hierarchical Multi-Agent Chat Agent of 10 agents in Slack for real-time Filer insights and health monitoring, cutting daily monitoring from 6 to 1 hour and saving $25,200 /year.",
-        "Built observability, business dashboards, and agentic testing & evaluation frameworks for DNSQ, StoreboxAI, and SAOMA, surfacing CSAT, Accuracy, cost savings, and human hours saved.",
+        "Built SAOMA, an agent that keeps 15+ build servers healthy on its own.",
+        "Built StoreboxAI, a 10-agent Slack assistant that cut daily monitoring from 6 hours to 1.",
       ],
     },
     {
-      logo: "autodesk",
-      role: "SDE Intern",
+      mark: "A",
+      logo: "/logos/autodesk.png",
+      role: "Software Development Engineer Intern",
       company: "Autodesk",
-      period: "01/2025 – 06/2025",
-      location: "On-Site – Bangalore, Karnataka, India",
-      points: [
-        "Built DNSQ, an AI agent for DNS operations using 13 tools and RAG (GPT-5.5, ChromaDB, AWS) in Slack and a DNS web portal, cutting request processing time by 75% and saving $20,000/year.",
-        "Solely owned and built DNSQ end-to-end, serving 500–1000 sessions/month with scalable CRUD across 50,000+ resource records in 920+ DNS zones at enterprise scale across Autodesk.",
-      ],
+      period: "Jan 2025 – Jun 2025",
+      location: "On-site · Bangalore",
+      points: ["Built DNSQ, an AI agent for DNS requests, cutting processing time by 75%."],
     },
     {
-      logo: "gsoc",
+      mark: "G",
+      logo: "/logos/gsoc.png",
       role: "Mentor",
-      company: "Google Summer Of Code",
-      period: "03/2025 – 08/2025",
+      company: "Google Summer of Code",
+      period: "Mar 2025 – Aug 2025",
       location: "Remote",
-      points: [
-        "Mentored GSOC contributors building biometric and face-based authentication across Android, iOS, macOS, Windows, and Linux for the Mifos Passcode Library, a Compose Multiplatform library.",
-      ],
+      points: ["Mentored contributors building biometric login for a multiplatform library."],
     },
   ] as Job[],
 
   projects: [
     {
+      title: "PambiAI",
+      logo: "/logos/pambilabs.svg",
+      summary: "A voice-first AI assistant for everyday tasks in India.",
+      tags: ["Claude on Bedrock", "Playwright", "Sarvam", "Kotlin"],
+      links: [{ label: "Website", url: "https://www.pambilabs.com/" }],
+    },
+    {
       title: "OpenLens",
+      summary: "An AI newsroom where every story is fact-checked.",
+      tags: ["Gemini", "Veo", "GCP", "Next.js"],
       links: [
         {
           label: "Pitch Video",
@@ -96,13 +160,11 @@ export const resume = {
           url: "https://openlens-web-948923830185.us-central1.run.app/",
         },
       ],
-      points: [
-        "Built OpenLens, an AI media house that turns each story into a reviewed Claim & Evidence Ledger and ships it across web, mobile, narrated videos, and channel posts for YouTube, X, Instagram, Facebook, and WhatsApp.",
-        "Architected a Gemini agent pipeline (claims, corroboration, research, QA, scripts) and a video factory (Gemini TTS, Veo, FFmpeg) on GCP (Cloud Run, Firestore, Vertex AI) with Next.js and Expo apps.",
-      ],
     },
     {
-      title: "Sahayak Agent & UCXP Protocol",
+      title: "Sahayak Agent & UCXP",
+      summary: "Support agents on chat, voice and WhatsApp from one JSON file.",
+      tags: ["LangGraph", "Sarvam AI", "Shopify"],
       links: [
         {
           label: "Pitch Video",
@@ -117,32 +179,50 @@ export const resume = {
           url: "https://sahayak-ucxp.vercel.app",
         },
       ],
-      points: [
-        "Built Sahayak Agent and the UCXP Protocol, a manifest-driven platform where businesses onboard via JSON manifests and are served across chat, voice, WhatsApp, web, and Android with zero custom code.",
-        "Architected a LangGraph-based UCXP Runtime on Sarvam AI (STT, LLM, TTS, translation), deployed on Railway/Vercel with Shopify and Sarvam Samvaad voice support.",
-      ],
     },
   ] as Project[],
 
+
+  /** Hackathon wins, newest first. Each links to its LinkedIn post. */
   achievements: [
     {
-      text: "2nd Place at Sarvam AI Epoch Buildathon’26 (220+ teams, 3000+ builders) winning a prize of Rs. 1 lakh.",
+      title: "2nd place at Sarvam's Epoch Buildathon",
+      caption: "Sahayak & UCXP, 2nd of 220+ teams.",
+      date: "Jul 2026",
+      badge: "Runner-up",
+      image: "/posts/sarvam.jpg",
+      url: "https://www.linkedin.com/feed/update/urn:li:activity:7488923920335560704/",
     },
     {
-      text: "Winner in the National Smart India Hackathon 2024 for PS - 1747 securing a prize of 1 lakh rupees.",
-      url: "https://sih.gov.in/sih2024/sih2024-grand-finale-result",
+      title: "Won Smart India Hackathon 2024",
+      caption: "Out of ~88,000 teams, a first for SRM AP.",
+      date: "Dec 2024",
+      badge: "Winner",
+      image: "/posts/sih-2024.jpg",
+      url: "https://www.linkedin.com/feed/update/urn:li:activity:7274431387351359488/",
     },
     {
-      text: "Winner in 5+ hackathons: Sarvam Buildathon’26, SIH’24, Coindcx Unfold’23, IndianOil Hackathon’23, etc.",
-      url: "https://devfolio.co/projects/webverse-86e9",
+      title: "Won CoinDCX Unfold 2023",
+      caption: "Web3Verse, a VR metaverse built in 48 hours.",
+      date: "Oct 2023",
+      badge: "Winner",
+      image: "/posts/unfold-2023.jpg",
+      url: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7122963561143816192/",
+    },
+    {
+      title: "1st place at 9 Hacks",
+      caption: "Know Me, an app that identifies lab equipment.",
+      date: "Feb 2023",
+      badge: "Winner",
+      image: "/posts/9hacks.jpg",
+      url: "https://www.linkedin.com/feed/update/urn:li:share:7036411718373150720/",
     },
   ] as Achievement[],
-
 
   skills: [
     {
       category: "Languages",
-      items: ["C", "C++", "Python"],
+      items: ["C", "C++", "Python", "Kotlin"],
     },
     {
       category: "Agentic AI",
@@ -159,7 +239,7 @@ export const resume = {
     },
     {
       category: "AI Tools",
-      items: ["Claude Code", "Cursor", "Crew AI", "Retool"],
+      items: ["Claude Code", "Cursor", "CrewAI", "Retool"],
     },
     {
       category: "Cloud",
@@ -171,6 +251,10 @@ export const resume = {
         "API Gateway",
         "WebSockets",
       ],
+    },
+    {
+      category: "Android",
+      items: ["Jetpack Compose", "Compose Multiplatform", "MVVM", "Android Studio"],
     },
   ] as SkillCategory[],
 };

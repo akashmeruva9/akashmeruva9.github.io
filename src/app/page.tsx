@@ -1,301 +1,336 @@
-import { Fragment } from "react";
 import { resume } from "@/content/site";
-import FlightPath from "@/components/flight-path";
-import MobileMission from "@/components/mobile-mission";
-import NightSky from "@/components/night-sky";
-import {
-  jobLogos,
-  PinIcon,
-  TrophyIcon,
-  skillIcons,
-  linkIcons,
-} from "@/components/logos";
+import { ArrowIcon, CopyEmail, EmailCard, GitHubIcon, LinkedInIcon } from "@/components/ui";
+
+/* eslint-disable @next/next/no-img-element -- static export with unoptimized images */
+
+const { contact } = resume;
+
+/** Prefix a public/ path with the GitHub Pages base path, if any. */
+const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
+
+/** Glossy tile showing a logo image, or a serif monogram when there is none. */
+function LogoTile({ logo, mark, size = "h-11 w-11" }: { logo?: string; mark: string; size?: string }) {
+  if (logo) {
+    return (
+      <span className={`tile ${size} shrink-0 overflow-hidden !bg-none p-0`}>
+        <img src={asset(logo)} alt="" className="h-full w-full object-cover" />
+      </span>
+    );
+  }
+  return <span className={`tile ${size} shrink-0 font-serif text-[20px]`}>{mark}</span>;
+}
+
+/** Small italic serif label that opens each cell. */
+function Label({ children }: { children: React.ReactNode }) {
+  return <h2 className="font-serif text-[19px] italic text-white/55">{children}</h2>;
+}
+
+function Socials() {
+  const items = [
+    { href: contact.github.url, label: "GitHub", icon: <GitHubIcon /> },
+    { href: contact.linkedin.url, label: "LinkedIn", icon: <LinkedInIcon /> },
+  ];
+  return (
+    <div className="flex gap-2.5">
+      {items.map((s) => (
+        <a
+          key={s.label}
+          href={s.href}
+          target={s.href.startsWith("http") ? "_blank" : undefined}
+          rel="noreferrer"
+          aria-label={s.label}
+          className="tile h-10 w-10 transition-colors hover:text-white"
+        >
+          {s.icon}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#0a0a0c] text-[#d4d4d8] antialiased selection:bg-amber-300/25 selection:text-white">
-      <NightSky />
-      <FlightPath />
-      <MobileMission />
-      <main className="relative mx-auto w-full max-w-3xl px-5 pt-[3.75rem] pb-16 sm:px-10 sm:pt-24 sm:pb-24 lg:py-24 lg:mx-0 lg:max-w-[120rem] lg:pl-48 lg:pr-12 xl:pr-16 flex flex-col gap-14 sm:gap-20">
+    <div className="grid-bg min-h-screen">
+      {/* ── Top bar ── */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-md">
+        <div className="frame mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+          <nav className="flex rounded-[10px] border border-white/10 bg-white/[0.04] p-0.5 text-[13px]">
+            <a href="#projects" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+              Projects
+            </a>
+            <a href="#work" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+              Work
+            </a>
+            <a href="#wins" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+              Wins
+            </a>
+          </nav>
+          <a href="#top" className="absolute left-1/2 -translate-x-1/2 text-[17px] tracking-tight text-white max-sm:hidden">
+            {resume.name}
+          </a>
+          <a href="#contact" className="btn-light !px-3 !py-1.5 !text-[13px]">
+            Let&apos;s chat
+          </a>
+        </div>
+      </header>
 
-        {/* ── Header / Profile ── */}
-        <header className="-mb-6 space-y-4 border-b border-neutral-800 pb-6 sm:-mb-8 sm:space-y-5 sm:pb-8">
+      <main id="top" className="frame mx-auto max-w-[1200px]">
+        {/* ── Hero: avatar + about-me left, "Currently" widget right ── */}
+        <section className="cell spotlight grid items-center gap-12 px-5 pt-24 pb-14 sm:px-10 sm:pt-32 sm:pb-16 lg:grid-cols-[1.3fr_0.7fr]">
           <div>
-            <h1 className="text-[1.85rem] leading-tight sm:text-4xl font-semibold tracking-tight text-white font-sans">
-              {resume.name}
+            <div className="reveal mb-7 flex items-center gap-3.5">
+              <span className="avatar">
+                <img src={asset("/me.jpg")} alt={resume.name} className="h-full w-full rounded-full object-cover" />
+              </span>
+              <div className="leading-tight">
+                <p className="text-[15px] text-white">{resume.name}</p>
+                <p className="text-[13px] text-white/45">AI engineer · Bangalore</p>
+              </div>
+            </div>
+            <h1 className="mt-2 max-w-[36rem] font-serif text-[32px] leading-[1.2] tracking-[-0.005em] text-white sm:text-[40px]">
+              {resume.about.map((line, i) => (
+                <span
+                  key={line}
+                  className={`reveal ${i === resume.about.length - 1 ? "glow-text" : ""}`}
+                  style={{ animationDelay: `${0.15 + i * 0.18}s` }}
+                >
+                  {line}{" "}
+                </span>
+              ))}
             </h1>
-            <p className="mt-2 text-[15px] leading-7 text-neutral-400 sm:text-lg">
-              {resume.role} —{" "}
-              <span className="text-neutral-200 font-medium">{resume.company}</span>
-            </p>
+            <div className="reveal mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "0.8s" }}>
+              <CopyEmail email={contact.email} variant="light" />
+              <Socials />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[13px] font-mono text-neutral-300 sm:gap-x-5 sm:gap-y-3 sm:pt-3">
+          <aside className="reveal console" style={{ animationDelay: "0.5s" }} aria-label="What I'm up to right now">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Currently</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7ee0a1]">
+                <span className="pulse-dot !h-1.5 !w-1.5" />
+                live
+              </span>
+            </div>
+
+            {/* Now building, styled like a now-playing track */}
             <a
-              href={resume.contact.github.url}
+              href={resume.currently.building.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 transition-colors hover:text-amber-200 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+              className="group block border-b border-white/10 px-5 py-5 transition-colors hover:bg-white/[0.03]"
             >
-              <GitHubIcon className="h-3.5 w-3.5 text-neutral-400" />
-              <span className="sm:hidden">GitHub</span>
-              <span className="hidden truncate sm:inline">/github {resume.contact.github.username}</span>
+              <div className="flex items-center gap-4">
+                <span className="relative">
+                  <LogoTile logo={resume.currently.building.logo} mark="P" size="h-14 w-14" />
+                  <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[#7ee0a1] text-[9px] text-black">
+                    ▶
+                  </span>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Building</p>
+                  <p className="font-serif text-[26px] leading-tight text-white">{resume.currently.building.title}</p>
+                  <p className="truncate text-[13px] text-white/50">{resume.currently.building.subtitle}</p>
+                </div>
+                <span className="eq" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </div>
+              <div className="mt-4 h-[3px] overflow-hidden rounded-full bg-white/10">
+                <div className="progress h-full rounded-full bg-white/80" />
+              </div>
+              <div className="mt-1.5 flex justify-between font-mono text-[10px] text-white/30">
+                <span>idea</span>
+                <span>shipping</span>
+              </div>
             </a>
 
-            <span className="hidden text-neutral-700 select-none sm:inline">|</span>
-
-            <a
-              href={resume.contact.linkedin.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 transition-colors hover:text-amber-200 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
-            >
-              <LinkedInIcon className="h-3.5 w-3.5 text-neutral-400" />
-              <span className="sm:hidden">LinkedIn</span>
-              <span className="hidden truncate sm:inline">/linkedin {resume.contact.linkedin.username}</span>
-            </a>
-
-            <span className="hidden text-neutral-700 select-none sm:inline">|</span>
-
-            <a
-              href={`mailto:${resume.contact.email}`}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-900/60 px-3 py-1.5 transition-colors hover:text-amber-200 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
-            >
-              <MailIcon className="h-3.5 w-3.5 text-neutral-400" />
-              <span className="sm:hidden">Email</span>
-              <span className="hidden truncate sm:inline">{resume.contact.email}</span>
-            </a>
-          </div>
-        </header>
-
-        {/* ── Work Experience ── */}
-        <section id="experience" data-label="Experience" className="space-y-8">
-          <SectionHeading title="Work Experience" />
-
-          <div className="space-y-10 sm:space-y-12">
-            {resume.experience.map((job, idx) => {
-              const Logo = job.logo ? jobLogos[job.logo] : null;
-              return (
-                <article key={idx} data-context={`${job.company} · ${job.role}`} className="space-y-2.5 sm:space-y-3">
-                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-1">
-                    <h3 className="flex items-start gap-3 text-[17px] leading-7 font-medium text-white text-pretty sm:text-lg">
-                      {Logo && <Logo className="mt-1 h-5 w-5 shrink-0" />}
-                      <span>
-                        {job.role}
-                        <span className="hidden sm:inline">
-                          {"\u00a0"}—{" "}
-                          <span className="text-neutral-300 font-normal">{job.company}</span>
-                        </span>
-                      </span>
-                    </h3>
-                    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-8 sm:block sm:pl-0">
-                      <span className="text-[15px] text-neutral-300 sm:hidden">{job.company}</span>
-                      <span aria-hidden className="text-neutral-600 sm:hidden">·</span>
-                      <span className="font-mono text-[13px] text-neutral-400 whitespace-nowrap">
-                        {job.period}
-                      </span>
+            <ul className="divide-y divide-white/[0.06] px-5 py-1.5">
+              {resume.currently.rows.map((r, i) => {
+                const inner = (
+                  <>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] text-[15px]">
+                      {r.logo ? <img src={asset(r.logo)} alt="" className="h-full w-full object-cover" /> : r.emoji}
                     </span>
-                  </div>
-
-                  <p className="flex items-start gap-1.5 pl-8 text-[13px] leading-5 text-neutral-400 font-mono sm:items-center sm:pl-0">
-                    <PinIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 sm:mt-0" />
-                    {job.location}
-                  </p>
-
-                  <Points points={job.points} className="mt-3 sm:mt-4" />
-                </article>
-              );
-            })}
-          </div>
+                    <span className="w-[76px] shrink-0 text-[13px] text-white/40">{r.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-white/85">{r.value}</span>
+                    {r.url && <ArrowIcon className="h-3 w-3 text-white/35" />}
+                  </>
+                );
+                return (
+                  <li key={r.label} className="log-line" style={{ animationDelay: `${0.9 + i * 0.15}s` }}>
+                    {r.url ? (
+                      <a
+                        href={r.url}
+                        {...(r.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                        className="flex items-center gap-3 py-3 hover:text-white"
+                      >
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-3 py-3">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
         </section>
 
         {/* ── Projects ── */}
-        <section id="projects" data-label="Projects" className="space-y-8">
-          <SectionHeading title="Projects" />
-
-          <div className="space-y-10 sm:space-y-12">
-            {resume.projects.map((proj, idx) => (
-              <article key={idx} data-context={proj.title} className="space-y-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3 sm:gap-y-1.5">
-                  <h3 className="text-[17px] font-medium text-white sm:text-lg">{proj.title}</h3>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-mono sm:gap-x-3">
-                    {proj.links.map((link, lIdx) => {
-                      const Icon = link.label === "Github" ? GitHubIcon : linkIcons[link.label];
-                      return (
-                        <span key={lIdx} className="inline-flex items-center gap-2">
-                          {lIdx > 0 && <span className="hidden text-neutral-700 select-none sm:inline">|</span>}
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="group inline-flex items-center gap-1.5 py-1 text-neutral-400 transition-colors sm:py-0.5 hover:text-amber-200"
-                          >
-                            {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
-                            <span className="underline decoration-neutral-700 underline-offset-4 group-hover:decoration-amber-200/60">
-                              {link.label}
-                            </span>
-                          </a>
-                        </span>
-                      );
-                    })}
-                  </div>
+        <section id="projects" className="cell scroll-mt-14">
+          <div className="px-5 pt-12 sm:px-10">
+            <Label>Ideas I turned into products</Label>
+          </div>
+          <div className="mt-6 grid border-t border-white/10 md:grid-cols-3">
+            {resume.projects.map((p, i) => (
+              <article
+                key={p.title}
+                className={`group flex flex-col px-5 py-8 transition-colors hover:bg-white/[0.025] sm:px-8 ${i < resume.projects.length - 1 ? "border-b border-white/10 md:border-b-0 md:border-r" : ""}`}
+              >
+                <div className="flex items-center gap-3">
+                  <LogoTile logo={p.logo} mark={p.title[0]} size="h-10 w-10" />
+                  <h3 className="font-serif text-[28px] leading-tight text-white">{p.title}</h3>
                 </div>
-
-                <Points points={proj.points} />
+                <p className="mt-2 text-[15px] leading-relaxed text-white/60">{p.summary}</p>
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {p.tags.map((t) => (
+                    <span key={t} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-white/55">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                  {p.links.map((l) => (
+                    <a key={l.label} href={l.url} target="_blank" rel="noreferrer" className="btn-dark !px-2.5 !py-1 !text-[13px]">
+                      {l.label}
+                      <ArrowIcon className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
               </article>
             ))}
           </div>
         </section>
 
-        {/* ── Achievements ── */}
-        <section id="achievements" data-label="Achievements" className="space-y-6">
-          <SectionHeading title="Achievements" />
-
-          <ul className="space-y-3.5 sm:space-y-4 text-[15px] leading-[1.7] text-neutral-200 sm:text-base sm:leading-7 xl:text-[17px] xl:leading-8">
-            {resume.achievements.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-3 sm:gap-3.5">
-                <TrophyIcon className="mt-[3px] h-[18px] w-[18px] shrink-0 text-amber-400/90 sm:mt-1 sm:h-5 sm:w-5" />
-                <span className="text-pretty">
-                  {item.text}{" "}
-                  {item.url && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="-my-1.5 inline-flex items-center gap-1 py-1.5 font-mono text-[13px] text-neutral-400 underline decoration-neutral-700 underline-offset-2 transition-colors hover:text-amber-200 hover:decoration-amber-200/60"
-                    >
-                      [link]
-                    </a>
-                  )}
-                </span>
+        {/* ── Experience ── */}
+        <section id="work" className="cell scroll-mt-14 px-5 py-12 sm:px-10">
+          <Label>Where I&apos;ve worked</Label>
+          <ol className="mt-6">
+            {resume.experience.map((job) => (
+              <li key={job.role + job.period} className="border-b border-white/10 py-6 last:border-b-0 last:pb-0">
+                <div className="flex items-start gap-4">
+                  <LogoTile logo={job.logo} mark={job.mark} />
+                  <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <div>
+                      <h3 className="text-[16px] text-white">{job.role}</h3>
+                      <p className="text-[14px] text-white/50">at {job.company}</p>
+                    </div>
+                    <p className="text-[14px] text-white/45 sm:text-right">
+                      {job.period}
+                      <span className="block text-[12px] text-white/35">{job.location}</span>
+                    </p>
+                  </div>
+                </div>
+                <ul className="mt-3 space-y-1.5 pl-0 sm:pl-[60px]">
+                  {job.points.map((p) => (
+                    <li key={p} className="relative pl-4 text-[15px] leading-[1.6] text-white/60">
+                      <span className="absolute left-0 top-[0.7em] h-1 w-1 rounded-full bg-white/35" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
 
-        {/* ── Skills ── */}
-        <section id="skills" data-label="Skills" className="space-y-6">
-          <SectionHeading title="Skills" />
-
-          <div className="space-y-5 text-[15px] leading-7 sm:space-y-4 sm:text-base">
-            {resume.skills.map((skillGroup, idx) => {
-              const Icon = skillIcons[skillGroup.category];
-              return (
-                <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-                  <span className="flex items-center gap-2 font-mono text-[13px] text-neutral-400 font-medium sm:w-40 sm:shrink-0 pt-1">
-                    {Icon && <Icon className="h-4 w-4 shrink-0" />}
-                    {skillGroup.category}
-                  </span>
-                  <span className="text-neutral-200">
-                    {skillGroup.items.map((item, i) => (
-                      <Fragment key={item}>
-                        <span className="whitespace-nowrap">{item}</span>
-                        {i < skillGroup.items.length - 1 && ", "}
-                      </Fragment>
-                    ))}
-                  </span>
+        {/* ── Wins: hackathon wins in the same bordered grid as Projects; each links to its LinkedIn post ── */}
+        <section id="wins" className="cell scroll-mt-14">
+          <div className="px-5 pt-12 sm:px-10">
+            <Label>Wins along the way</Label>
+            <p className="mt-2 text-[15px] text-white/55">6x hackathon winner. Each one links to the story on LinkedIn.</p>
+          </div>
+          <div className="mt-6 grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {resume.achievements.map((win, i) => (
+              <a
+                key={win.url}
+                href={win.url}
+                target="_blank"
+                rel="noreferrer"
+                className={`group flex flex-col px-5 py-6 transition-colors hover:bg-white/[0.025] sm:px-6 ${
+                  i < resume.achievements.length - 1 ? "border-b border-white/10 lg:border-b-0 lg:border-r" : ""
+                } ${i % 2 === 0 ? "sm:border-r" : ""} ${i < 2 ? "sm:border-b lg:border-b-0" : "sm:border-b-0"}`}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-white/10 bg-[#111]">
+                  {win.image && (
+                    <img
+                      src={asset(win.image)}
+                      alt={win.title}
+                      loading="lazy"
+                      className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${
+                        win.fit === "contain" ? "object-contain" : "object-cover"
+                      } ${win.focus === "bottom" ? "object-bottom" : win.focus === "top" ? "object-top" : ""}`}
+                    />
+                  )}
                 </div>
-              );
-            })}
+                <p className="mt-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">
+                  {win.date}
+                  {win.badge && (
+                    <>
+                      <span className="h-1 w-1 rounded-full bg-white/25" />
+                      <span className="text-white/65">{win.badge}</span>
+                    </>
+                  )}
+                </p>
+                <h3 className="mt-1.5 font-serif text-[21px] leading-snug text-white">{win.title}</h3>
+                <p className="mt-1 text-[14px] leading-[1.55] text-white/50">{win.caption}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[12px] text-white/40 transition-colors group-hover:text-white">
+                  <LinkedInIcon className="h-3 w-3" />
+                  LinkedIn post
+                  <ArrowIcon className="h-3 w-3" />
+                </span>
+              </a>
+            ))}
           </div>
         </section>
 
-        {/* ── Finish line ── */}
-        <section id="finish" data-label="Touchdown" className="space-y-3">
-          <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
-            Touchdown on Mars.
-          </h2>
-          <p className="text-[15px] leading-7 text-neutral-300 sm:text-base">
-            Thanks for flying along. Want to build something together? Say hi at{" "}
-            <a
-              href={`mailto:${resume.contact.email}`}
-              className="[overflow-wrap:anywhere] text-amber-300 underline decoration-amber-300/40 underline-offset-4 transition-colors hover:text-amber-200 hover:decoration-amber-200"
-            >
-              {resume.contact.email}
-            </a>
-            .
-          </p>
+        {/* ── Connect: heading left, three slim contact rows right ── */}
+        <section id="contact" className="cell scroll-mt-14 grid items-center gap-8 px-5 py-14 sm:px-10 md:grid-cols-[1fr_minmax(0,400px)]">
+          <div>
+            <Label>Let&apos;s connect</Label>
+            <h2 className="mt-3 font-serif text-[34px] leading-[1.1] text-white sm:text-[42px]">
+              Got an idea worth <span className="glow-text">building?</span>
+            </h2>
+            <p className="mt-3 text-[15px] text-white/55">Say hi and tell me what you&apos;re working on.</p>
+          </div>
+
+          <div className="space-y-2.5">
+            <EmailCard email={contact.email} />
+            {[
+              { label: "LinkedIn", value: "Akash Meruva", url: contact.linkedin.url, icon: <LinkedInIcon className="h-4 w-4" /> },
+              { label: "GitHub", value: `@${contact.github.username}`, url: contact.github.url, icon: <GitHubIcon className="h-4 w-4" /> },
+            ].map((c) => (
+              <a key={c.label} href={c.url} target="_blank" rel="noreferrer" className="connect-row group">
+                <span className="tile h-9 w-9 shrink-0">{c.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] text-white/40">{c.label}</span>
+                  <span className="block truncate text-[14px] text-white">{c.value}</span>
+                </span>
+                <ArrowIcon className="h-3.5 w-3.5 shrink-0 text-white/40 transition-colors group-hover:text-white" />
+              </a>
+            ))}
+          </div>
         </section>
 
-        {/* ── Minimal Footer ── */}
-        <footer className="pt-10 border-t border-neutral-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] font-mono text-neutral-400">
+        <footer className="flex flex-col justify-between gap-2 px-5 py-6 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30 sm:flex-row sm:px-10">
           <span>© {new Date().getFullYear()} {resume.name}</span>
-          <div className="-my-2 flex items-center gap-5 sm:my-0 sm:gap-4">
-            <a href={resume.contact.github.url} target="_blank" rel="noreferrer" className="py-2 hover:text-amber-200 transition-colors sm:py-0">
-              GitHub
-            </a>
-            <span className="text-neutral-700 select-none">·</span>
-            <a href={resume.contact.linkedin.url} target="_blank" rel="noreferrer" className="py-2 hover:text-amber-200 transition-colors sm:py-0">
-              LinkedIn
-            </a>
-            <span className="text-neutral-700 select-none">·</span>
-            <a href={`mailto:${resume.contact.email}`} className="py-2 hover:text-amber-200 transition-colors sm:py-0">
-              Email
-            </a>
-          </div>
+          <span>Designed &amp; coded by me, one commit at a time</span>
         </footer>
-
       </main>
     </div>
-  );
-}
-
-function Points({ points, className = "" }: { points: string[]; className?: string }) {
-  return (
-    <ul className={`space-y-3 sm:space-y-4 text-[15px] leading-[1.7] text-neutral-200 sm:text-base sm:leading-7 xl:text-[17px] xl:leading-8 ${className}`}>
-      {points.map((pt, i) => (
-        <li key={i} className="flex items-start gap-3 sm:gap-3.5">
-          <span aria-hidden className="mt-[0.68rem] h-1 w-1 sm:mt-[0.7rem] shrink-0 rounded-full bg-neutral-500" />
-          <span className="text-pretty">{pt}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SectionHeading({ title }: { title: string }) {
-  return (
-    <h2 className="relative text-lg sm:text-xl font-semibold tracking-tight text-white border-b border-neutral-800 pb-3 after:absolute after:-bottom-px after:left-0 after:h-px after:w-10 after:bg-amber-300/80">
-      {title}
-    </h2>
-  );
-}
-
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-      />
-    </svg>
-  );
-}
-
-function LinkedInIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46V10.9M7.86 6.32a1.64 1.64 0 0 0-1.66 1.63 1.64 1.64 0 0 0 1.66 1.63 1.64 1.64 0 0 0 1.65-1.63 1.64 1.64 0 0 0-1.65-1.63z" />
-    </svg>
-  );
-}
-
-function MailIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="20" height="16" x="2" y="4" rx="2" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </svg>
   );
 }

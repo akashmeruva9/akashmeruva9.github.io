@@ -27,22 +27,21 @@ Single-page résumé site for akashmeruva.in: Next.js 16.3 App Router, React 19,
 
 ## Architecture
 
-**Content vs. layout.** All résumé data (name, contact, experience, projects, achievements, skills) lives in `src/content/site.ts` as the typed `resume` object. `src/app/page.tsx` is a single server component that renders it; `layout.tsx` builds metadata from it too. Content edits should go in `site.ts`, not the page.
+**Content vs. layout.** All résumé data (name, contact, experience, projects, achievements, skills) lives in `src/content/site.ts` as the typed `resume` object. `layout.tsx` builds metadata from it. Content edits should go in `site.ts`, not the page.
 
-**Earth-to-Mars scroll theme.** The page is framed as a flight from Earth (beside the `<h1>`) to Mars (beside the closing "Touchdown" section). Two client components drive it by measuring the DOM and reacting to scroll, writing styles directly through refs (no React state per frame):
+**Design.** A dark, framed single page inspired by danielsun.space (visual) with a content flow like maxkatz.me: hero (avatar, short about-me, email + socials, and a "Currently" widget) → projects → experience → hackathon wins → connect → footer.
 
-- `flight-path.tsx` (desktop, `lg+`): a dotted trajectory in the left gutter. It locates anchors with `document.querySelector`: `main h1` (Earth), `#finish h2` (Mars), and `#<id> h2` for each entry in its `MILESTONES` array (`experience`, `projects`, `achievements`, `skills`). The ship's position is scroll progress interpolated between Earth and Mars, and it re-measures on `ResizeObserver`/resize.
-- `mobile-mission.tsx` (below `lg`): a fixed top progress bar, plus a context row showing the current section and item. It reads `main section[data-label]` and `article[data-context]` from the page.
-
-This makes the selectors and data attributes in `page.tsx` load-bearing. If you rename or add a section, keep its `id`, `data-label` and `<h2>` intact, add `data-context` on its articles, and update `MILESTONES` in `flight-path.tsx` for a desktop marker.
-
-Supporting visuals are pure SVG/CSS: `planets.tsx` and `ship.tsx` (shared by both flight components; use `useId` for per-instance SVG ids), `night-sky.tsx` (stars from a seeded PRNG so server and client markup match), and `logos.tsx` (icon maps keyed by `Job.logo`, skill category, and link label, so new keys in `site.ts` need a matching entry there). Keyframe animations live in `src/app/globals.css`.
+- `src/app/page.tsx` (server) renders every section from `resume`. Each section is a `.cell` inside the 1200px `.frame` column; cells draw the hairline borders and corner ticks. Section ids (`projects`, `work`, `wins`, `contact`) are the nav anchors.
+- `src/components/ui.tsx` (client) holds the inline SVG icons, the `CopyEmail` pill and the `EmailCard` connect row (both copy the address to the clipboard; there are no `mailto:`/Gmail links on purpose).
+- `resume.about` is the hero text (last sentence renders dimmer with a glow). `resume.currently` drives the hero widget: a now-building item plus rows that mirror the LinkedIn headline.
+- `resume.achievements` holds the hackathon wins: each card shows a photo from `public/posts/` and links to its LinkedIn post. Logos live in `public/logos/`, the hero avatar is `public/me.jpg`. Reference them as `/posts/x.jpg` etc. and render through the `asset()` helper in `page.tsx` so a GitHub Pages base path is respected. LinkedIn CDN image URLs expire, so always save a local copy rather than hot-linking.
+- `resume.skills` is kept for reference but not rendered. Keep descriptions short: one line per project, job highlight and win.
 
 ## Styling conventions
 
-Dark-only. Colours are hard-coded Tailwind classes and hex values (`#0a0a0c` background, neutral greys, amber accents), not CSS variables. Fonts are Geist / Geist Mono via `next/font`, exposed as `--font-sans` / `--font-mono`.
+Dark-only. Black background with a faint drafting grid (`.grid-bg`), text as white at various opacities; the only accent is the green "live" dot / equalizer in the Currently widget. Fonts via `next/font`: EB Garamond (`--font-serif`, headlines and italic section labels), Inter Tight (`--font-sans`, body), Geist Mono (`--font-mono`, small uppercase labels). Component classes (`.cell`, `.btn-light`, `.btn-dark`, `.tile`, `.console`, `.connect-row`, `.avatar`, `.reveal`, `.glow-text`, `.pulse-dot`, `.eq`, `.progress`) live in `src/app/globals.css`; motion is disabled under `prefers-reduced-motion`.
 
 ## Gotchas
 
-- `README.md` is partly stale. It describes an older design (`computer-scene.tsx`, `hero-visual.tsx`, `reveal.tsx`, CSS-variable palette, `hero`/`preview` fields), and none of that exists anymore. Trust the code.
+- `README.md` is partly stale. It describes older designs (`computer-scene.tsx`, `hero-visual.tsx`, the star atlas, `hero`/`preview` fields), and none of that exists anymore. Trust the code.
 - `three`, `@react-three/fiber` and `@react-three/drei` are still in `package.json` but nothing imports them.

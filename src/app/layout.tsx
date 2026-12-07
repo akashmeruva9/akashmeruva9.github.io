@@ -1,16 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { EB_Garamond, Geist_Mono, Inter_Tight } from "next/font/google";
 import { resume } from "@/content/site";
 import "./globals.css";
 
-const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
+const sans = Inter_Tight({ variable: "--font-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
+const serif = EB_Garamond({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
 
 const title = `${resume.name} · ${resume.role}`;
 const description = `${resume.name} — ${resume.role} at ${resume.company}. ${resume.summary}`;
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0c",
+  themeColor: "#000000",
 };
 
 export const metadata: Metadata = {
@@ -26,6 +31,7 @@ export const metadata: Metadata = {
     "SAOMA",
     "StoreboxAI",
     "DNSQ",
+    "PambiAI",
   ],
   authors: [{ name: resume.name }],
   openGraph: {
@@ -46,9 +52,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html lang="en">
       <body
-        className={`${sans.variable} ${mono.variable} font-sans bg-[#0a0a0c] text-[#f4f4f5] antialiased selection:bg-amber-300/25 selection:text-white`}
+        className={`${sans.variable} ${mono.variable} ${serif.variable} bg-black font-sans text-white/80 antialiased selection:bg-white/20 selection:text-white`}
       >
         {children}
       </body>

@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fde68a"/>
-      <stop offset="1" stop-color="#d97706"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#0a0a0c"/>
-  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#fcd34d" stroke-opacity="0.25" stroke-width="2"/>
-  <text x="32" y="42" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-1" fill="url(#g)">AM</text>
+  <rect width="64" height="64" rx="14" fill="#070910"/>
+  <g stroke="#e9c88f" stroke-opacity="0.45" stroke-width="1.2">
+    <line x1="16" y1="44" x2="28" y2="28"/>
+    <line x1="28" y1="28" x2="46" y2="20"/>
+    <line x1="28" y1="28" x2="38" y2="46"/>
+  </g>
+  <circle cx="28" cy="28" r="4.2" fill="#fffaf0"/>
+  <circle cx="46" cy="20" r="2.8" fill="#f3e6c8"/>
+  <circle cx="16" cy="44" r="2.4" fill="#f3e6c8"/>
+  <circle cx="38" cy="46" r="1.9" fill="#e9c88f"/>
 </svg>
