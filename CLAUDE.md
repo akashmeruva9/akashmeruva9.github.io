@@ -29,17 +29,17 @@ Single-page résumé site for akashmeruva.in: Next.js 16.3 App Router, React 19,
 
 **Content vs. layout.** All résumé data (name, contact, experience, projects, achievements, skills) lives in `src/content/site.ts` as the typed `resume` object. `layout.tsx` builds metadata from it. Content edits should go in `site.ts`, not the page.
 
-**Design.** A dark, framed single page inspired by danielsun.space (visual) with a content flow like maxkatz.me: hero (photo, name, a spec-sheet list mirroring the LinkedIn headline, email + socials, and the about-me tagline) → projects → experience → hackathon wins → connect → footer.
+**Design.** A minimal single 600px reading column (style reference: the "Minimal Portfolio With AI Imagery" shot on vibrant.design): top bar (city, live local time, theme switch) → hero (monochrome portrait, name, headline, intro with inline logo links, "Send message") → projects → experience → hackathon wins → contact → footer. On screens 1180px and wider, handwritten notes with arrows sit in the margins.
 
-- `src/app/page.tsx` (server) renders every section from `resume`. Each section is a `.cell` inside the 1200px `.frame` column; cells draw the hairline borders and corner ticks. Section ids (`projects`, `work`, `wins`, `contact`) are the nav anchors.
-- `src/components/ui.tsx` (client) holds the inline SVG icons, the `CopyEmail` pill and the `EmailCard` connect row (both copy the address to the clipboard; there are no `mailto:`/Gmail links on purpose).
-- `resume.about` is the hero tagline (last sentence renders dimmer with a glow). `resume.credentials` is the label/value list beside it, mirroring the LinkedIn headline. Wins cards show the organiser logo from `public/logos/` on a white chip.
+- `src/app/page.tsx` (server) renders every section from `resume`. Sections are separated by `.divider` hairlines inside `.column`, which draws the dashed side rails. Section ids (`projects`, `work`, `wins`, `contact`) are anchors.
+- `src/components/ui.tsx` (client) holds the icons, `Ticks` (corner squares for `.ticked` boxes), `Clock` (live time in `resume.timeZone`), `ThemeToggle` and `CopyEmail` (copies the address; there are no `mailto:`/Gmail links on purpose).
+- `resume.headline`, `resume.status`, `resume.intro` (paragraphs of text and `{label, logo, url}` mentions) and `resume.notes` (margin notes per section) drive the hero and margins. `resume.about` and `resume.credentials` are kept but no longer rendered.
 - `resume.achievements` holds the hackathon wins: each card shows a photo from `public/posts/` and links to its LinkedIn post. Logos live in `public/logos/`, the hero avatar is `public/me.jpg`. Reference them as `/posts/x.jpg` etc. and render through the `asset()` helper in `page.tsx` so a GitHub Pages base path is respected. LinkedIn CDN image URLs expire, so always save a local copy rather than hot-linking.
 - `resume.skills` is kept for reference but not rendered. Keep descriptions short: one line per project, job highlight and win.
 
 ## Styling conventions
 
-Dark-only. Black background with a faint drafting grid (`.grid-bg`), text as white at various opacities; no colour accent. Fonts via `next/font`: EB Garamond (`--font-serif`, headlines and italic section labels), Inter Tight (`--font-sans`, body), Geist Mono (`--font-mono`, small uppercase labels). Component classes (`.cell`, `.btn-light`, `.btn-dark`, `.tile`, `.connect-row`, `.avatar`, `.reveal`, `.glow-text`) live in `src/app/globals.css`; motion is disabled under `prefers-reduced-motion`.
+Light and dark themes. `<html data-theme>` is set before first paint by an inline script in `layout.tsx` (saved choice, else dark: dark is the default); `ThemeToggle` flips it and saves to `localStorage`, and CSS shows the matching icon. Colours are CSS variables in `globals.css` mapped to Tailwind colours with `@theme inline` (`bg-bg`, `text-fg`, `text-fg2`, `text-muted`, `text-faint`, `border-line`, `bg-card`, `text-hand`); use those, not raw white/black. Fonts via `next/font`: Bricolage Grotesque (`font-display`, name and section titles), Inter (`font-sans`, body), Caveat (`font-hand`, margin notes). Component classes (`.column`, `.divider`, `.ticked`, `.mention`, `.portrait`, `.note`, `.rise`) live in `src/app/globals.css`; motion is disabled under `prefers-reduced-motion`.
 
 ## Gotchas
 

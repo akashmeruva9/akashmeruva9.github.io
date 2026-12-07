@@ -1,21 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, Geist_Mono, Inter_Tight } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Inter } from "next/font/google";
 import { resume } from "@/content/site";
 import "./globals.css";
 
-const sans = Inter_Tight({ variable: "--font-sans", subsets: ["latin"] });
-const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
-const serif = EB_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
+const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 const title = `${resume.name} · ${resume.role}`;
 const description = `${resume.name} — ${resume.role} at ${resume.company}. ${resume.summary}`;
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#080808",
 };
 
 export const metadata: Metadata = {
@@ -48,13 +44,22 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Sets the theme before the first paint: the visitor's saved choice, else dark.
+ * Runs synchronously while the HTML parses, so there is no light/dark flash.
+ */
+const themeScript = `try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
-        className={`${sans.variable} ${mono.variable} ${serif.variable} bg-black font-sans text-white/80 antialiased selection:bg-white/20 selection:text-white`}
+        className={`${display.variable} ${sans.variable} ${hand.variable} bg-bg font-sans text-fg antialiased`}
       >
         {children}
       </body>

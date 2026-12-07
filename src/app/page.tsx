@@ -1,5 +1,5 @@
-import { resume } from "@/content/site";
-import { ArrowIcon, CopyEmail, EmailCard, GitHubIcon, LinkedInIcon } from "@/components/ui";
+import { resume, type Job, type MarginNote, type Segment } from "@/content/site";
+import { ArrowIcon, Clock, CopyEmail, ThemeToggle, Ticks } from "@/components/ui";
 
 /* eslint-disable @next/next/no-img-element -- static export with unoptimized images */
 
@@ -8,217 +8,289 @@ const { contact } = resume;
 /** Prefix a public/ path with the GitHub Pages base path, if any. */
 const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 
-/** Glossy tile showing a logo image, or a serif monogram when there is none. */
-function LogoTile({ logo, mark, size = "h-11 w-11" }: { logo?: string; mark: string; size?: string }) {
-  if (logo) {
-    return (
-      <span className={`tile ${size} shrink-0 overflow-hidden !bg-none p-0`}>
-        <img src={asset(logo)} alt="" className="h-full w-full object-cover" />
-      </span>
-    );
-  }
-  return <span className={`tile ${size} shrink-0 font-serif text-[20px]`}>{mark}</span>;
-}
+const external = { target: "_blank", rel: "noreferrer" } as const;
 
-/** Small italic serif label that opens each cell. */
-function Label({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-serif text-[19px] italic text-white/55">{children}</h2>;
-}
-
-function Socials() {
-  const items = [
-    { href: contact.github.url, label: "GitHub", icon: <GitHubIcon /> },
-    { href: contact.linkedin.url, label: "LinkedIn", icon: <LinkedInIcon /> },
-  ];
+/** Curved hand-drawn arrow pointing at the column. */
+function NoteArrow({ flip = false }: { flip?: boolean }) {
   return (
-    <div className="flex gap-2.5">
-      {items.map((s) => (
-        <a
-          key={s.label}
-          href={s.href}
-          target={s.href.startsWith("http") ? "_blank" : undefined}
-          rel="noreferrer"
-          aria-label={s.label}
-          className="tile h-10 w-10 transition-colors hover:text-white"
-        >
-          {s.icon}
-        </a>
-      ))}
+    <svg
+      viewBox="0 0 48 30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={`mt-3 h-[30px] w-[48px] shrink-0 ${flip ? "-scale-x-100" : ""}`}
+    >
+      <path d="M3 26C9 13 22 6 43 9" />
+      <path d="M36 4l7 5-6 6" />
+    </svg>
+  );
+}
+
+/** A handwritten note in the margin beside a section (hidden below 1180px). */
+function Note({ note, side, top = "top-0" }: { note: MarginNote; side: "left" | "right"; top?: string }) {
+  return (
+    <aside aria-hidden className={`note note-${side} ${top}`}>
+      <div className={side === "right" ? "text-left" : ""}>
+        <p className="text-[19px] leading-tight">{note.title}</p>
+        <p className="mt-1.5 text-[17px] leading-snug opacity-90">{note.body}</p>
+      </div>
+      <NoteArrow flip={side === "right"} />
+    </aside>
+  );
+}
+
+/** One intro paragraph: plain text, with named places shown as logo + underlined link. */
+function IntroLine({ parts }: { parts: Segment[] }) {
+  return (
+    <p>
+      {parts.map((part, i) =>
+        typeof part === "string" ? (
+          part
+        ) : (
+          <a key={i} href={part.url} {...external} className="mention">
+            {part.logo && <img src={asset(part.logo)} alt="" />}
+            {part.label}
+          </a>
+        ),
+      )}
+    </p>
+  );
+}
+
+/** Section heading with an optional quiet label on the right. */
+function SectionHead({ title, aside, sub }: { title: string; aside?: React.ReactNode; sub?: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-fg">{title}</h2>
+        {sub && <p className="mt-1 text-[14px] text-muted">{sub}</p>}
+      </div>
+      {aside && <div className="shrink-0 pt-1.5 text-[13px] text-muted">{aside}</div>}
     </div>
   );
 }
 
-export default function Home() {
+/** Square thumbnail: a logo, or a monogram when there is none. */
+function Thumb({ logo, mark }: { logo?: string; mark: string }) {
   return (
-    <div className="grid-bg min-h-screen">
-      {/* ── Top bar ── */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/80 backdrop-blur-md">
-        <div className="frame mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6">
-          <nav className="flex rounded-[10px] border border-white/10 bg-white/[0.04] p-0.5 text-[13px]">
-            <a href="#projects" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
-              Projects
-            </a>
-            <a href="#work" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
-              Work
-            </a>
-            <a href="#wins" className="rounded-[8px] px-2.5 py-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white">
-              Wins
-            </a>
-          </nav>
-          <a href="#top" className="absolute left-1/2 -translate-x-1/2 text-[17px] tracking-tight text-white max-sm:hidden">
-            {resume.name}
-          </a>
-          <a href="#contact" className="btn-light !px-3 !py-1.5 !text-[13px]">
-            Let&apos;s chat
-          </a>
-        </div>
-      </header>
+    <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden bg-card">
+      {logo ? (
+        <img src={asset(logo)} alt="" className="h-9 w-9 object-contain" />
+      ) : (
+        <span className="font-display text-[26px] font-semibold text-muted">{mark}</span>
+      )}
+    </span>
+  );
+}
 
-      <main id="top" className="frame mx-auto max-w-[1200px]">
-        {/* ── Hero: profile + LinkedIn-headline credentials left, about-me tagline right ── */}
-        <section className="cell spotlight grid items-center gap-12 px-5 pt-20 pb-14 sm:px-10 sm:pt-28 sm:pb-16 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-16">
-          <div className="reveal">
-            <div className="flex items-center gap-5">
-              <span className="avatar !h-[88px] !w-[88px]">
-                <img src={asset("/me.jpg")} alt={resume.name} className="h-full w-full rounded-full object-cover" />
-              </span>
-              <div>
-                <h1 className="font-serif text-[34px] leading-none text-white">{resume.name}</h1>
-                <p className="mt-2 text-[14px] text-white/55">AI engineer · Bangalore, India</p>
-              </div>
-            </div>
+/** Small rounded logo for an experience entry, or a monogram. */
+function Logo({ logo, mark }: { logo?: string; mark: string }) {
+  return (
+    <span className="mt-0.5 grid h-7 w-7 place-items-center overflow-hidden rounded-md bg-card">
+      {logo ? (
+        <img src={asset(logo)} alt="" className="h-full w-full object-contain" />
+      ) : (
+        <span className="font-display text-[14px] font-semibold text-muted">{mark}</span>
+      )}
+    </span>
+  );
+}
 
-            <dl className="mt-8 border-t border-white/10">
-              {resume.credentials.map((c) => (
-                <div key={c.label} className="grid grid-cols-[92px_1fr] items-baseline gap-4 border-b border-white/[0.07] py-3">
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">{c.label}</dt>
-                  <dd className="text-[15px] text-white/85">
-                    {c.url ? (
-                      <a
-                        href={c.url}
-                        {...(c.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                        className="group inline-flex items-center gap-1.5 transition-colors hover:text-white"
-                      >
-                        {c.value}
-                        <ArrowIcon className="h-3 w-3 text-white/35 transition-colors group-hover:text-white" />
-                      </a>
-                    ) : (
-                      c.value
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+/** "Jan 2025 – Jun 2025" → "Jan – Jun 2025" when both ends share a year. */
+function shortPeriod(period: string) {
+  const [from, to] = period.split(" – ");
+  const fy = from?.split(" ")[1];
+  const ty = to?.split(" ")[1];
+  return fy && fy === ty ? `${from.split(" ")[0]} – ${to}` : period;
+}
 
-            <div className="mt-7 flex flex-wrap items-center gap-2.5">
-              <CopyEmail email={contact.email} variant="light" />
-              <Socials />
+/**
+ * Roles at the same company, newest first, become one entry so the company is named once.
+ * The entry's span runs from the oldest role's start to the newest role's end.
+ */
+function groupByCompany(jobs: Job[]) {
+  const orgs: { company: string; logo?: string; mark: string; roles: Job[]; span: string }[] = [];
+  for (const job of jobs) {
+    const org = orgs.find((o) => o.company === job.company);
+    if (org) org.roles.push(job);
+    else orgs.push({ company: job.company, logo: job.logo, mark: job.mark, roles: [job], span: "" });
+  }
+  for (const org of orgs) {
+    const newest = org.roles[0].period.split(" – ")[1];
+    const oldest = org.roles[org.roles.length - 1].period.split(" – ")[0];
+    org.span = shortPeriod(`${oldest} – ${newest}`);
+  }
+  return orgs;
+}
+
+export default function Home() {
+  const n = resume.notes;
+  const socials = [
+    { label: "LinkedIn", url: contact.linkedin.url },
+    { label: "GitHub", url: contact.github.url },
+  ];
+
+  return (
+    <div className="overflow-x-clip px-5 sm:px-8">
+      <main id="top" className="column pb-10">
+        {/* ── Top bar: city and local time, theme switch ── */}
+        <header className="flex items-center justify-between pt-10 pb-8 text-[13px] text-muted">
+          <p className="flex items-center gap-2">
+            {resume.city}
+            <span className="text-faint">/</span>
+            <Clock timeZone={resume.timeZone} />
+          </p>
+          <ThemeToggle />
+        </header>
+
+        {/* ── Hero ── */}
+        <section className="relative">
+          <Note note={n.hero} side="left" top="top-2" />
+          <div className="rise flex items-end justify-between gap-4">
+            <img
+              src={asset("/me.jpg")}
+              alt={resume.name}
+              className="portrait h-[88px] w-[88px] rounded-full object-cover"
+            />
+            <div className="flex flex-col items-end gap-3">
+              <p className="hidden text-right text-[12px] leading-snug text-muted sm:block">
+                {resume.status[0]}
+                <br />
+                {resume.status[1]}
+              </p>
+              <a href="#contact" className="ticked">
+                <Ticks />
+                Send message
+                <ArrowIcon />
+              </a>
             </div>
           </div>
 
-          <p className="max-w-[36rem] font-serif text-[32px] leading-[1.2] tracking-[-0.005em] text-white sm:text-[44px]">
-            {resume.about.map((line, i) => (
-              <span
-                key={line}
-                className={`reveal ${i === resume.about.length - 1 ? "glow-text" : ""}`}
-                style={{ animationDelay: `${0.15 + i * 0.18}s` }}
-              >
-                {line}{" "}
-              </span>
-            ))}
+          <h1
+            className="rise mt-7 font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.045em] text-fg sm:text-[44px]"
+            style={{ animationDelay: "0.08s" }}
+          >
+            {resume.name}
+          </h1>
+          <p className="rise mt-2 text-[20px] tracking-[-0.01em] text-muted sm:text-[22px]" style={{ animationDelay: "0.14s" }}>
+            {resume.headline}
           </p>
+
+          <div className="relative">
+            <Note note={n.intro} side="right" top="top-6" />
+            <div
+              className="rise mt-7 space-y-4 text-[16px] leading-[1.6] text-fg2"
+              style={{ animationDelay: "0.2s" }}
+            >
+              {resume.intro.map((parts, i) => (
+                <IntroLine key={i} parts={parts} />
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* ── Projects ── */}
-        <section id="projects" className="cell scroll-mt-14">
-          <div className="px-5 pt-12 sm:px-10">
-            <Label>Ideas I turned into products</Label>
-          </div>
-          <div className="mt-6 grid border-t border-white/10 md:grid-cols-3">
-            {resume.projects.map((p, i) => (
-              <article
-                key={p.title}
-                className={`group flex flex-col px-5 py-8 transition-colors hover:bg-white/[0.025] sm:px-8 ${i < resume.projects.length - 1 ? "border-b border-white/10 md:border-b-0 md:border-r" : ""}`}
-              >
-                <div className="flex items-center gap-3">
-                  <LogoTile logo={p.logo} mark={p.title[0]} size="h-10 w-10" />
-                  <h3 className="font-serif text-[28px] leading-tight text-white">{p.title}</h3>
-                </div>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/60">{p.summary}</p>
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {p.tags.map((t) => (
-                    <span key={t} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-white/55">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                  {p.links.map((l) => (
-                    <a key={l.label} href={l.url} target="_blank" rel="noreferrer" className="btn-dark !px-2.5 !py-1 !text-[13px]">
-                      {l.label}
-                      <ArrowIcon className="h-3 w-3" />
+        <section id="projects" className="divider relative mt-9 scroll-mt-8 pt-9">
+          <Note note={n.projects} side="left" top="top-9" />
+          <SectionHead title="Built and shipped" aside="Side projects" />
+          <ul className="mt-5 space-y-2">
+            {resume.projects.map((p) => {
+              const primary = p.links.find((l) => l.label === "Live" || l.label === "Website") ?? p.links[0];
+              const rest = p.links.filter((l) => l !== primary);
+              return (
+                <li key={p.title} className="flex gap-4 py-2">
+                  <Thumb logo={p.logo} mark={p.title[0]} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[16px] font-medium text-fg">{p.title}</h3>
+                    <p className="mt-0.5 text-[15px] leading-snug text-fg2">{p.summary}</p>
+                    <p className="mt-1.5 text-[13px] text-muted">
+                      {p.tags.join(" · ")}
+                      {rest.map((l) => (
+                        <a key={l.label} href={l.url} {...external} className="ml-3 underline decoration-faint underline-offset-2 hover:text-fg">
+                          {l.label}
+                        </a>
+                      ))}
+                    </p>
+                  </div>
+                  {primary && (
+                    <a
+                      href={primary.url}
+                      {...external}
+                      aria-label={`${p.title}: ${primary.label}`}
+                      className="ticked h-9 w-9 shrink-0 justify-center self-center !p-0"
+                    >
+                      <Ticks />
+                      <ArrowIcon className="h-3.5 w-3.5" />
                     </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         {/* ── Experience ── */}
-        <section id="work" className="cell scroll-mt-14 px-5 py-12 sm:px-10">
-          <Label>Where I&apos;ve worked</Label>
-          <ol className="mt-6">
-            {resume.experience.map((job) => (
-              <li key={job.role + job.period} className="border-b border-white/10 py-6 last:border-b-0 last:pb-0">
-                <div className="flex items-start gap-4">
-                  <LogoTile logo={job.logo} mark={job.mark} />
-                  <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                    <div>
-                      <h3 className="text-[16px] text-white">{job.role}</h3>
-                      <p className="text-[14px] text-white/50">at {job.company}</p>
-                    </div>
-                    <p className="text-[14px] text-white/45 sm:text-right">
-                      {job.period}
-                      <span className="block text-[12px] text-white/35">{job.location}</span>
-                    </p>
+        <section id="work" className="divider relative mt-9 scroll-mt-8 pt-9">
+          <SectionHead title="Where I've worked" />
+          <ol className="mt-6 space-y-7">
+            {groupByCompany(resume.experience).map((org) => (
+              <li key={org.company} className="grid grid-cols-[28px_1fr] gap-x-3.5">
+                <Logo logo={org.logo} mark={org.mark} />
+                <div className="min-w-0">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-[16px] leading-7 font-medium text-fg">{org.company}</h3>
+                    <p className="shrink-0 text-[13px] text-muted tabular-nums">{org.span}</p>
+                  </div>
+                  <div className="mt-1.5 space-y-3.5">
+                    {org.roles.map((job) => (
+                      <div key={job.role + job.period}>
+                        <div className="flex items-baseline justify-between gap-4">
+                          <p className="text-[14.5px] text-fg2">{job.role}</p>
+                          {org.roles.length > 1 && (
+                            <p className="shrink-0 text-[12.5px] text-faint tabular-nums">{shortPeriod(job.period)}</p>
+                          )}
+                        </div>
+                        <ul className="mt-1 space-y-0.5">
+                          {job.points.map((pt) => (
+                            <li key={pt} className="text-[14px] leading-[1.55] text-muted">
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 </div>
-                <ul className="mt-3 space-y-1.5 pl-0 sm:pl-[60px]">
-                  {job.points.map((p) => (
-                    <li key={p} className="relative pl-4 text-[15px] leading-[1.6] text-white/60">
-                      <span className="absolute left-0 top-[0.7em] h-1 w-1 rounded-full bg-white/35" />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* ── Wins: hackathon wins in the same bordered grid as Projects; each links to its LinkedIn post ── */}
-        <section id="wins" className="cell scroll-mt-14">
-          <div className="px-5 pt-12 sm:px-10">
-            <Label>Wins along the way</Label>
-            <p className="mt-2 text-[15px] text-white/55">6x hackathon winner. Each one links to the story on LinkedIn.</p>
-          </div>
-          <div className="mt-6 grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {resume.achievements.map((win, i) => (
-              <a
-                key={win.url}
-                href={win.url}
-                target="_blank"
-                rel="noreferrer"
-                className={`group flex flex-col px-5 py-6 transition-colors hover:bg-white/[0.025] sm:px-6 ${
-                  i < resume.achievements.length - 1 ? "border-b border-white/10 lg:border-b-0 lg:border-r" : ""
-                } ${i % 2 === 0 ? "sm:border-r" : ""} ${i < 2 ? "sm:border-b lg:border-b-0" : "sm:border-b-0"}`}
-              >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-white/10 bg-[#111]">
+        {/* ── Wins: photo cards, each opening its LinkedIn post ── */}
+        <section id="wins" className="divider relative mt-9 scroll-mt-8 pt-9">
+          <Note note={n.wins} side="right" top="top-9" />
+          <SectionHead
+            title="Wins along the way"
+            sub="Six hackathon wins. A few of the stories."
+            aside={
+              <a href={contact.linkedin.url} {...external} className="ticked">
+                <Ticks />
+                All posts
+                <ArrowIcon />
+              </a>
+            }
+          />
+          <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2">
+            {resume.achievements.map((win) => (
+              <a key={win.url} href={win.url} {...external} className="group block">
+                <div className="aspect-[4/3] overflow-hidden bg-card">
                   {win.image && (
                     <img
                       src={asset(win.image)}
-                      alt={win.title}
+                      alt=""
                       loading="lazy"
                       className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${
                         win.fit === "contain" ? "object-contain" : "object-cover"
@@ -226,65 +298,51 @@ export default function Home() {
                     />
                   )}
                 </div>
-                <p className="mt-4 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">
-                  {win.date}
-                  {win.badge && (
-                    <>
-                      <span className="h-1 w-1 rounded-full bg-white/25" />
-                      <span className="text-white/65">{win.badge}</span>
-                    </>
-                  )}
-                </p>
-                <div className="mt-1.5 flex items-start gap-2.5">
+                <h3 className="mt-3 flex items-start gap-2 text-[15px] leading-snug font-medium text-fg">
                   {win.logo && (
-                    <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-1">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded bg-white p-0.5">
                       <img src={asset(win.logo)} alt="" className="h-full w-full object-contain" />
                     </span>
                   )}
-                  <h3 className="font-serif text-[21px] leading-snug text-white">{win.title}</h3>
-                </div>
-                <p className="mt-1 text-[14px] leading-[1.55] text-white/50">{win.caption}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[12px] text-white/40 transition-colors group-hover:text-white">
-                  <LinkedInIcon className="h-3 w-3" />
-                  LinkedIn post
-                  <ArrowIcon className="h-3 w-3" />
-                </span>
+                  {win.title}
+                </h3>
+                <p className="mt-1 text-[13px] text-muted">
+                  {win.badge ? `${win.badge} · ` : ""}
+                  {win.date}
+                </p>
               </a>
             ))}
           </div>
         </section>
 
-        {/* ── Connect: heading left, three slim contact rows right ── */}
-        <section id="contact" className="cell scroll-mt-14 grid items-center gap-8 px-5 py-14 sm:px-10 md:grid-cols-[1fr_minmax(0,400px)]">
-          <div>
-            <Label>Let&apos;s connect</Label>
-            <h2 className="mt-3 font-serif text-[34px] leading-[1.1] text-white sm:text-[42px]">
-              Got an idea worth <span className="glow-text">building?</span>
-            </h2>
-            <p className="mt-3 text-[15px] text-white/55">Say hi and tell me what you&apos;re working on.</p>
+        {/* ── Contact ── */}
+        <section id="contact" className="divider relative mt-9 scroll-mt-8 pt-9">
+          <Note note={n.contact} side="left" top="top-9" />
+          <SectionHead title="Building something?" />
+          <p className="mt-2 text-[16px] leading-[1.6] text-fg2">
+            If it&apos;s a real problem and you care about getting it right, I&apos;d love to hear about it.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <CopyEmail email={contact.email} />
           </div>
-
-          <div className="space-y-2.5">
-            <EmailCard email={contact.email} />
-            {[
-              { label: "LinkedIn", value: "Akash Meruva", url: contact.linkedin.url, icon: <LinkedInIcon className="h-4 w-4" /> },
-              { label: "GitHub", value: `@${contact.github.username}`, url: contact.github.url, icon: <GitHubIcon className="h-4 w-4" /> },
-            ].map((c) => (
-              <a key={c.label} href={c.url} target="_blank" rel="noreferrer" className="connect-row group">
-                <span className="tile h-9 w-9 shrink-0">{c.icon}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] text-white/40">{c.label}</span>
-                  <span className="block truncate text-[14px] text-white">{c.value}</span>
-                </span>
-                <ArrowIcon className="h-3.5 w-3.5 shrink-0 text-white/40 transition-colors group-hover:text-white" />
+          <div className="mt-3 flex flex-wrap gap-3">
+            {socials.map((s) => (
+              <a key={s.label} href={s.url} {...external} className="ticked">
+                <Ticks />
+                {s.label}
               </a>
             ))}
           </div>
         </section>
 
-        <footer className="flex flex-col justify-between gap-2 px-5 py-6 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30 sm:flex-row sm:px-10">
-          <span>© {new Date().getFullYear()} {resume.name}</span>
-          <span>Designed &amp; coded by me, one commit at a time</span>
+        <footer className="divider mt-10 flex flex-wrap items-center justify-between gap-2 pt-5 text-[13px] text-muted">
+          <span>
+            © {new Date().getFullYear()} {resume.name}
+          </span>
+          <span className="max-sm:hidden">Designed and coded by me.</span>
+          <a href="#top" className="underline decoration-faint underline-offset-2 hover:text-fg">
+            Back to top
+          </a>
         </footer>
       </main>
     </div>

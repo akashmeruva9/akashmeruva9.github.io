@@ -51,12 +51,54 @@ export type Credential = {
   url?: string;
 };
 
+/** A run of intro text: plain words, or a named place shown with its logo. */
+export type Segment = string | { label: string; logo?: string; url?: string };
+
+/** A handwritten note in the page margin (wide screens only). */
+export type MarginNote = { title: string; body: string };
+
 // Exact representation of Akash Meruva's Resume
 export const resume = {
   name: "Akash Meruva",
   role: "Software Development Engineer",
   company: "Autodesk",
   location: "Bangalore, India",
+  /** Shown beside the clock in the top bar. */
+  city: "Bangalore",
+  timeZone: "Asia/Kolkata",
+
+  /** Hero subtitle, right under the name. */
+  headline: "Software engineer, building AI agents.",
+  /** Small two-line line beside the hero buttons. */
+  status: ["Agents that do the work,", "not just the talking."],
+
+  /** Hero intro: one paragraph per entry. Objects render as a logo + name. */
+  intro: [
+    [
+      "I build AI agents that do real work: they watch systems, fix what breaks and take the boring parts off people's plates.",
+    ],
+    [
+      "Currently an engineer at ",
+      { label: "Autodesk", logo: "/logos/autodesk.png", url: "https://www.autodesk.com" },
+      " and building ",
+      { label: "Pambi", logo: "/logos/pambilabs.svg", url: "https://www.pambilabs.com/" },
+      " at PambiLabs. Previously a mentor at ",
+      { label: "Google Summer of Code", logo: "/logos/gsoc.png", url: "https://summerofcode.withgoogle.com" },
+      ".",
+    ],
+    [
+      "Give me a real problem and a tight deadline, and I'll probably ship it overnight. That habit has won me six hackathons so far.",
+    ],
+  ] as Segment[][],
+
+  /** Margin notes, keyed by the section they sit beside. */
+  notes: {
+    hero: { title: "01 / Hi, that's me", body: "Usually mid-deploy. Hover for colour." },
+    intro: { title: "02 / The short version", body: "Agents by day, Pambi by night." },
+    projects: { title: "03 / Shipped, not slides", body: "Each one started as a weekend idea." },
+    wins: { title: "04 / The receipts", body: "Every card opens the story on LinkedIn." },
+    contact: { title: "05 / Say hi", body: "Real problems welcome. Tight deadlines too." },
+  } satisfies Record<string, MarginNote>,
   summary:
     "Software Development Engineer at Autodesk building agentic AI: multi-agent systems that monitor, fix and run real infrastructure.",
 
@@ -96,8 +138,8 @@ export const resume = {
       period: "Jul 2025 – Now",
       location: "Remote · Bangalore",
       points: [
-        "Built SAOMA, an agent that keeps 15+ build servers healthy on its own.",
-        "Built StoreboxAI, a 10-agent Slack assistant that cut daily monitoring from 6 hours to 1.",
+        "SAOMA: an agent that self-heals 15+ build servers.",
+        "StoreboxAI: 10 Slack agents, monitoring cut from 6h to 1h a day.",
       ],
     },
     {
