@@ -29,7 +29,7 @@ function NoteArrow({ flip = false }: { flip?: boolean }) {
   );
 }
 
-/** A handwritten note in the margin beside a section (hidden below 1180px). */
+/** A handwritten note in the margin beside a section (hidden below 1300px). */
 function Note({ note, side, top = "top-0" }: { note: MarginNote; side: "left" | "right"; top?: string }) {
   return (
     <aside aria-hidden className={`note note-${side} ${top}`}>
@@ -153,7 +153,7 @@ export default function Home() {
             <img
               src={asset("/me.jpg")}
               alt={resume.name}
-              className="portrait h-[88px] w-[88px] rounded-full object-cover"
+              className="portrait h-[120px] w-[120px] rounded-2xl object-cover"
             />
             <div className="flex flex-col items-end gap-3">
               <p className="hidden text-right text-[12px] leading-snug text-muted sm:block">

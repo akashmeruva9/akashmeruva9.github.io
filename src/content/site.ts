@@ -93,7 +93,7 @@ export const resume = {
 
   /** Margin notes, keyed by the section they sit beside. */
   notes: {
-    hero: { title: "01 / Hi, that's me", body: "Usually mid-deploy. Hover for colour." },
+    hero: { title: "01 / Hi, that's me", body: "Usually mid-deploy, rarely this outdoorsy." },
     intro: { title: "02 / The short version", body: "Agents by day, Pambi by night." },
     projects: { title: "03 / Shipped, not slides", body: "Each one started as a weekend idea." },
     wins: { title: "04 / The receipts", body: "Every card opens the story on LinkedIn." },

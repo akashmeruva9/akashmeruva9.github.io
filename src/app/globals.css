@@ -64,11 +64,11 @@ h3 {
   color: var(--bg);
 }
 
-/* ── The reading column: 600px with dashed side rails ── */
+/* ── The reading column: 720px with dashed side rails ── */
 .column {
   position: relative;
   margin-inline: auto;
-  max-width: 600px;
+  max-width: 720px;
 }
 @media (min-width: 640px) {
   .column::before,
@@ -163,13 +163,12 @@ h3 {
   object-fit: contain;
 }
 
-/* ── Portrait: monochrome, colour on hover ── */
+/* ── Portrait: the whole photo in colour, with a small lift on hover ── */
 .portrait {
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.5s ease, transform 0.5s ease;
+  border: 1px solid var(--line);
+  transition: transform 0.5s ease;
 }
 .portrait:hover {
-  filter: none;
   transform: rotate(-2deg) scale(1.03);
 }
 
@@ -177,7 +176,7 @@ h3 {
 .note {
   display: none;
 }
-@media (min-width: 1180px) {
+@media (min-width: 1300px) {
   .note {
     position: absolute;
     display: flex;

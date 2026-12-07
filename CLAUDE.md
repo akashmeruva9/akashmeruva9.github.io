@@ -29,7 +29,7 @@ Single-page résumé site for akashmeruva.in: Next.js 16.3 App Router, React 19,
 
 **Content vs. layout.** All résumé data (name, contact, experience, projects, achievements, skills) lives in `src/content/site.ts` as the typed `resume` object. `layout.tsx` builds metadata from it. Content edits should go in `site.ts`, not the page.
 
-**Design.** A minimal single 600px reading column (style reference: the "Minimal Portfolio With AI Imagery" shot on vibrant.design): top bar (city, live local time, theme switch) → hero (monochrome portrait, name, headline, intro with inline logo links, "Send message") → projects → experience → hackathon wins → contact → footer. On screens 1180px and wider, handwritten notes with arrows sit in the margins.
+**Design.** A minimal single 720px reading column (style reference: the "Minimal Portfolio With AI Imagery" shot on vibrant.design): top bar (city, live local time, theme switch) → hero (full square portrait in colour, name, headline, intro with inline logo links, "Send message") → projects → experience → hackathon wins → contact → footer. On screens 1300px and wider, handwritten notes with arrows sit in the margins.
 
 - `src/app/page.tsx` (server) renders every section from `resume`. Sections are separated by `.divider` hairlines inside `.column`, which draws the dashed side rails. Section ids (`projects`, `work`, `wins`, `contact`) are anchors.
 - `src/components/ui.tsx` (client) holds the icons, `Ticks` (corner squares for `.ticked` boxes), `Clock` (live time in `resume.timeZone`), `ThemeToggle` and `CopyEmail` (copies the address; there are no `mailto:`/Gmail links on purpose).
