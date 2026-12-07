@@ -172,6 +172,17 @@ h3 {
   transform: rotate(-2deg) scale(1.03);
 }
 
+/* ── Win covers: greyscale and a little dim, full colour on hover ── */
+.cover {
+  filter: grayscale(1) brightness(0.9);
+  transition: filter 0.4s ease, transform 0.5s ease;
+}
+.group:hover .cover,
+.group:focus-visible .cover {
+  filter: none;
+  transform: scale(1.04);
+}
+
 /* ── Handwritten margin notes: only where there is room ── */
 .note {
   display: none;
@@ -223,7 +234,9 @@ h3 {
     animation: none;
   }
   .portrait,
-  .portrait:hover {
+  .portrait:hover,
+  .cover,
+  .group:hover .cover {
     transition: none;
     transform: none;
   }

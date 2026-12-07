@@ -153,7 +153,7 @@ export default function Home() {
             <img
               src={asset("/me.jpg")}
               alt={resume.name}
-              className="portrait h-[120px] w-[120px] rounded-2xl object-cover"
+              className="portrait h-[88px] w-[88px] rounded-xl object-cover"
             />
             <div className="flex flex-col items-end gap-3">
               <p className="hidden text-right text-[12px] leading-snug text-muted sm:block">
@@ -269,7 +269,7 @@ export default function Home() {
           </ol>
         </section>
 
-        {/* ── Wins: photo cards, each opening its LinkedIn post ── */}
+        {/* ── Wins: small covers, each opening its LinkedIn post ── */}
         <section id="wins" className="divider relative mt-9 scroll-mt-8 pt-9">
           <Note note={n.wins} side="right" top="top-9" />
           <SectionHead
@@ -283,30 +283,24 @@ export default function Home() {
               </a>
             }
           />
-          <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2">
+          {/* Small square covers, muted until hovered, so four different photos read as one set */}
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
             {resume.achievements.map((win) => (
-              <a key={win.url} href={win.url} {...external} className="group block">
-                <div className="aspect-[4/3] overflow-hidden bg-card">
+              <a key={win.url} href={win.url} {...external} className="group block" title={win.caption}>
+                <div className="aspect-square overflow-hidden bg-card">
                   {win.image && (
                     <img
                       src={asset(win.image)}
                       alt=""
                       loading="lazy"
-                      className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${
-                        win.fit === "contain" ? "object-contain" : "object-cover"
-                      } ${win.focus === "bottom" ? "object-bottom" : win.focus === "top" ? "object-top" : ""}`}
+                      className={`cover h-full w-full ${win.fit === "contain" ? "object-contain" : "object-cover"} ${
+                        win.focus === "bottom" ? "object-bottom" : win.focus === "top" ? "object-top" : ""
+                      }`}
                     />
                   )}
                 </div>
-                <h3 className="mt-3 flex items-start gap-2 text-[15px] leading-snug font-medium text-fg">
-                  {win.logo && (
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded bg-white p-0.5">
-                      <img src={asset(win.logo)} alt="" className="h-full w-full object-contain" />
-                    </span>
-                  )}
-                  {win.title}
-                </h3>
-                <p className="mt-1 text-[13px] text-muted">
+                <h3 className="mt-2.5 text-[14px] leading-snug font-medium text-fg">{win.title}</h3>
+                <p className="mt-1 text-[12.5px] text-muted">
                   {win.badge ? `${win.badge} · ` : ""}
                   {win.date}
                 </p>
